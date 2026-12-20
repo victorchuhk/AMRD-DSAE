@@ -8,6 +8,8 @@ A monthly macro regime-switching allocator over ten ETFs, built as an EPAT Batch
 
 Later phases will be added as separate folders.
 
+Repository: <https://github.com/victorchuhk/AMRD-DSAE>. The frozen baseline is the `v1.0` tag. The final project report is in [`report/`](report/AMRD-DSAE_Final_Project_Report_v1.0.docx).
+
 > **Research only. Not investment advice.** The v1.0 evidence does not support trading real capital. See [Results](#results), [Discussion](#discussion-expected-outcomes-versus-what-was-delivered) and [Limitations](#limitations).
 
 ## Contents
