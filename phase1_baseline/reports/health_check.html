@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMRD-DSAE v1.0 — Layer 16 Closure Review</title>
+<style>
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f5f4;
+    --color-background-tertiary: #f1efe8;
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.25);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1c1c1a;
+      --color-background-secondary: #262624;
+      --color-background-tertiary: #2c2c2a;
+      --color-text-primary: #f0ede6;
+      --color-text-secondary: #b4b2a9;
+      --color-text-tertiary: #888780;
+      --color-border-tertiary: rgba(255,255,255,0.10);
+      --color-border-secondary: rgba(255,255,255,0.20);
+    }
+    .pp { background: #173404 !important; color: #C0DD97 !important; }
+    .pf { background: #501313 !important; color: #F09595 !important; }
+    .pw { background: #412402 !important; color: #FAC775 !important; }
+    .pi { background: #042C53 !important; color: #85B7EB !important; }
+    .n3a { background: #173404 !important; }
+    .n3a .n3l { color: #C0DD97 !important; }
+    .n3a .n3v { color: #C0DD97 !important; }
+    .sc { background: var(--color-background-secondary) !important; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--color-background-tertiary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+  .page { max-width: 720px; margin: 0 auto; background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 2rem 2.5rem; }
+  .hc { font-family: var(--font-mono); }
+  .hc-hero { border-bottom: 0.5px solid var(--color-border-tertiary); padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+  .hc-title { font-size: 11px; letter-spacing: .12em; color: var(--color-text-tertiary); text-transform: uppercase; margin: 0 0 4px; font-family: var(--font-sans); }
+  .hc-name { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 2px; font-family: var(--font-sans); }
+  .hc-meta { font-size: 12px; color: var(--color-text-secondary); margin: 0; font-family: var(--font-sans); }
+  .sl { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--color-text-tertiary); font-family: var(--font-sans); margin: 0 0 10px; }
+  .mg { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 1.5rem; }
+  .mc { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+  .ml { font-size: 11px; color: var(--color-text-secondary); margin: 0 0 2px; font-family: var(--font-sans); }
+  .mv { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin: 0; font-family: var(--font-sans); }
+  .ms { font-size: 10px; color: var(--color-text-tertiary); margin: 2px 0 0; font-family: var(--font-sans); }
+  .gt { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-family: var(--font-sans); }
+  .gt th { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-text-tertiary); text-align: left; padding: 0 8px 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-weight: 400; }
+  .gt td { font-size: 12px; padding: 7px 8px 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: top; color: var(--color-text-primary); }
+  .gt tr:last-child td { border-bottom: none; }
+  .nt { font-size: 11px; color: var(--color-text-secondary) !important; }
+  .pill { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 10px; letter-spacing: .04em; font-family: var(--font-sans); }
+  .pp { background: #EAF3DE; color: #27500A; }
+  .pf { background: #FCEBEB; color: #791F1F; }
+  .pw { background: #FAEEDA; color: #633806; }
+  .pi { background: #E6F1FB; color: #0C447C; }
+  .bw { display: flex; align-items: center; gap: 8px; }
+  .bt { flex: 1; height: 4px; background: var(--color-background-secondary); border-radius: 2px; overflow: hidden; }
+  .bf { height: 100%; border-radius: 2px; }
+  .bv { font-size: 11px; color: var(--color-text-primary); min-width: 46px; text-align: right; font-family: var(--font-sans); }
+  .sb { margin-bottom: 2rem; }
+  .dv { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1.5rem 0; }
+  .pg { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0; font-family: var(--font-sans); }
+  .pr { display: contents; }
+  .pr > div { font-size: 11px; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .pk { color: var(--color-text-secondary); padding-right: 12px; }
+  .pv { color: var(--color-text-primary); font-weight: 500; }
+  .pf2 { font-size: 10px; color: var(--color-text-tertiary); }
+  .vr { display: flex; gap: 12px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); align-items: baseline; font-family: var(--font-sans); }
+  .vr:last-child { border-bottom: none; }
+  .vt { font-size: 10px; font-weight: 500; min-width: 56px; color: var(--color-text-tertiary); font-family: var(--font-mono); }
+  .vd { font-size: 12px; color: var(--color-text-secondary); }
+  .vtc { color: var(--color-text-primary); }
+  .vdc { color: var(--color-text-primary); }
+  .or { display: flex; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); align-items: baseline; font-family: var(--font-sans); }
+  .or:last-child { border-bottom: none; }
+  .oc { font-size: 10px; font-weight: 500; min-width: 36px; color: var(--color-text-tertiary); font-family: var(--font-mono); }
+  .od { font-size: 12px; color: var(--color-text-secondary); flex: 1; }
+  .sc { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; font-family: var(--font-sans); }
+  .sc p { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 8px; line-height: 1.7; }
+  .sc p:last-child { margin-bottom: 0; }
+  .sc strong { color: var(--color-text-primary); font-weight: 500; }
+  .n3g { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 8px 0 4px; }
+  .n3c { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px 10px; font-family: var(--font-sans); }
+  .n3a { background: #EAF3DE; }
+  .n3l { font-size: 10px; color: var(--color-text-tertiary); margin: 0 0 2px; }
+  .n3v { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin: 0; }
+  .n3a .n3l { color: #27500A; }
+  .n3a .n3v { color: #27500A; }
+  .dev-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-family: var(--font-sans); }
+  .dev-label { font-size: 11px; color: var(--color-text-secondary); min-width: 140px; }
+  .dev-bar { flex: 1; height: 4px; background: var(--color-background-secondary); border-radius: 2px; overflow: hidden; }
+  .dev-fill { height: 100%; border-radius: 2px; background: #639922; }
+  .dev-val { font-size: 11px; color: var(--color-text-primary); min-width: 50px; text-align: right; }
+  @media print {
+    body { background: white; padding: 0; }
+    .page { border: none; box-shadow: none; padding: 1.5rem; }
+  }
+  .pa { background: #FAEEDA; color: #633806; }
+  .tag { font-size: 9px; padding: 1px 6px; margin-left: 6px; }
+  .sc-warn { border-left: 3px solid #E24B4A; border-radius: 0 var(--border-radius-lg) var(--border-radius-lg) 0; }
+  .cap { font-size:11px;color:var(--color-text-tertiary);margin:0 0 8px; font-family: var(--font-sans); }
+  .num { font-variant-numeric: tabular-nums; }
+  @media (prefers-color-scheme: dark) { .pa { background:#412402 !important; color:#FAC775 !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+<div class="hc">
+  <div class="hc-hero">
+    <p class="hc-title">Layer 16 — Closure Review &nbsp;·&nbsp; V7 open items R-I … R-IX</p>
+    <p class="hc-name">AMRD-DSAE v1.0</p>
+    <p class="hc-meta">Victor Chu &nbsp;·&nbsp; EPAT Batch 69 &nbsp;·&nbsp; Run: Dec 2026 &nbsp;·&nbsp; Source: AMRD-DSAE-v1.0.ipynb (internal build V8.3) (all 129 code cells executed, 0 errors), V81_closure_evidence.json &nbsp;·&nbsp; Macro data lagged 1 month (CPI, unemployment)</p>
+  </div>
+
+  <div class="sb">
+    <p class="sl">OOS primary results &nbsp;·&nbsp; WF-Fixed · Feb 2015 – Dec 2024 · 115 months · 5 folds</p>
+    <div class="mg">
+      <div class="mc"><p class="ml">OOS Sharpe</p><p class="mv">0.40</p><p class="ms">target ≥ 0.70 &nbsp;<span class="pill pf">fail</span></p></div>
+      <div class="mc"><p class="ml">Max drawdown</p><p class="mv">−8.04%</p><p class="ms">target &lt; −20% &nbsp;<span class="pill pp">pass</span></p></div>
+      <div class="mc"><p class="ml">Calmar ratio</p><p class="mv">0.25</p><p class="ms">ann. vol 5.26% &nbsp;<span class="pill pi">context</span></p></div>
+      <div class="mc"><p class="ml">Positive folds</p><p class="mv">4 / 5</p><p class="ms">rule: all 5 &nbsp;<span class="pill pf">fail</span></p></div>
+    </div>
+    <p style="font-size:11px;color:var(--color-text-secondary);margin:-8px 0 0;font-family:var(--font-sans)">Ann. return 2.01% (target ≥ 4.0%, <strong>fail</strong>). In-sample Sharpe 0.91, max DD −11.71% (224 months). Sharpe is arithmetic mean ÷ std × √12 with rf = 0; the geometric figure is 0.382. <strong>Excess Sharpe over cash (BIL): 0.097.</strong> WF-Adaptive was not run (Step 36.2 gate failed). V8.1 → v1.0: Sharpe 0.56 → 0.40 after the label warm-up fix (N8) and the 1-month macro release lag (N2).</p>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Headline findings</p>
+    <div class="sc sc-warn">
+      <p><strong>1. The strategy trails every simple benchmark.</strong> Against SPY 0.83, equal-weight of the same 10 ETFs 0.67, 60/40 0.62 and inverse-vol risk parity 0.60, the engine scores 0.40 net of costs. Its return above cash is about 0.5% a year, and its Sharpe above cash is 0.097 against 0.39–0.73 for the benchmarks. The regime layer has not yet shown value over the simple rows.</p>
+      <p><strong>2. The HMM is inert out of sample, and the labels are not shown to be informative.</strong> 0 label overrides in 120 test months; all four refit policies give 0.4046. Flipping labels at random <em>raises</em> the Sharpe (10%: 0.459, 50%: 0.501), and 83% of 100 shuffled-label runs score at least as well as the real labels (mean 0.498). The perturbation gate passes because the result is insensitive to labels, not because it is robust.</p>
+      <p><strong>3. Execution cost is the main threat, but the margin is real.</strong> Sharpe falls about 0.011 per bp; break-even is about 46 bps flat one-way (4.6× the 10 bps reference; direct re-run at 46 bps gives −0.006). Annual turnover is about 6×. The Step 38.2 cost gate (Sharpe above SPY at ≤ 20 bps) fails.</p>
+      <p><strong>4. Verdict.</strong> Drawdown control holds (−8.04%; Monte Carlo 5th percentile −16.3%). Return and Sharpe targets are not met, and a Monte Carlo 5th-percentile Sharpe of −0.007 fails. The evidence supports a paper-trading stage, not live capital.</p>
+    </div>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Section 1 &nbsp;·&nbsp; Closure scorecard — R-I … R-IX</p>
+    <p class="cap">Status column is my review rating of the evidence, not the notebook's label. Ablation figures use the common window 2015-02 – 2024-12.</p>
+    <table class="gt">
+      <thead><tr><th style="width:8%">ref</th><th style="width:26%">item</th><th style="width:20%">status</th><th>evidence</th></tr></thead>
+      <tbody>
+        <tr><td>R-I</td><td>Min training 7 → 10y</td><td><span class="pill pp">closed · adopted</span></td><td class="nt">Fold 1 dropped; 5 of 6 folds retained. Common-window Sharpe unchanged by the change itself (0.532 before the N8 fix). Side effect: positive-folds gate reads 4/5.</td></tr>
+        <tr><td>R-II</td><td>CUSUM-only refits</td><td><span class="pill pp">closed · adopted</span></td><td class="nt">Fixed 0 refits, CUSUM-only 11, quarterly 35, both 46: all Sharpe 0.4046. Refits cannot matter because the labels come from the rules. CUSUM stays a monitor-only alarm.</td></tr>
+        <tr><td>R-III</td><td>Vol-conditional blend gate</td><td><span class="pill pi">closed · not adopted</span></td><td class="nt">ΔSharpe −0.036, ΔMaxDD +1.16pp, ΔFold 2 Sharpe −0.058. Fails the pre-set adoption rules. WF_VOL_GATE stays False.</td></tr>
+        <tr><td>R-IV</td><td>Warm-start HMM refits</td><td><span class="pill pp">closed · adopted</span></td><td class="nt">Integrity change. No measurable effect (0.532 vs 0.532), because the HMM never alters a final label.</td></tr>
+        <tr><td>R-V</td><td>Purged WF, 3M embargo, causal decode</td><td><span class="pill pp">closed · adopted</span></td><td class="nt">Embargo 0.532; causal decode 0.532 vs 0.532. No measurable effect, for the same reason.</td></tr>
+        <tr><td>R-VI</td><td>2000–2004 retrospective OOS</td><td><span class="pill pw">partial · data-limited</span></td><td class="nt">42 months, 1 Slowdown month (no Sharpe), 6 Stagflation months. AMRD 0.73 vs SPY 0.16. T10YIE is a CPI surrogate for all 60 months; BIL, DBA, TIP and TLT are synthetic. Does not test Slowdown. Do not cite 0.73 as validation.</td></tr>
+        <tr><td>R-VII</td><td>Turnover-cap drag at real costs</td><td><span class="pill pp">closed · recorded</span></td><td class="nt">Cap costs +0.015 Sharpe at per-ETF costs and +0.018 at 10 bps. Keep use_turnover_budget = False. Per-ETF costs are an assumption, not desk TCA.</td></tr>
+        <tr><td>R-VIII</td><td>Detection lag vs NBER</td><td><span class="pill pw">partial · 1 of 3</span></td><td class="nt">COVID only: lag +2m rules-only and OOS (+1m before the macro release lag), 0m in-sample. GFC and 2001 are not measured. One recession is an anecdote.</td></tr>
+        <tr><td>R-IX</td><td>PERTURB_RATE recalibration</td><td><span class="pill pw">owner decision</span></td><td class="nt">Gate rate restored to 0.10 (owner decision, no faculty review). 10% adjacent flips: degradation −0.045 (limit ≤ 0.10), 5th-percentile Sharpe 0.340. 1% calibration run: −0.004. Shuffled-label control shows the pass reflects insensitivity.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Section 2 &nbsp;·&nbsp; A/B ablation on a common window</p>
+    <p class="cap">2015-02 – 2024-12 · 115 months · decision rules fixed before the run</p>
+    <table class="gt">
+      <thead><tr><th style="width:34%">variant</th><th style="width:7%">folds</th><th style="width:27%">Sharpe (common)</th><th style="width:12%">max DD</th><th style="width:10%">Fold 2</th><th>verdict</th></tr></thead>
+      <tbody>
+        <tr><td>V8.0 baseline</td><td>6</td><td><div class="bw"><div class="bt"><div class="bf" style="width:53%;background:#378ADD"></div></div><span class="bv">0.5320</span></div></td><td>−7.85%</td><td>−0.395</td><td><span class="pill pi">ref</span></td></tr>
+        <tr><td>+ R-I min-train 10y</td><td>5</td><td><div class="bw"><div class="bt"><div class="bf" style="width:53%;background:#378ADD"></div></div><span class="bv">0.5320</span></div></td><td>−7.85%</td><td>−0.395</td><td><span class="pill pp">adopt</span></td></tr>
+        <tr><td>+ R-V embargo · R-IV warm-start · N7 causal</td><td>6</td><td><div class="bw"><div class="bt"><div class="bf" style="width:53%;background:#378ADD"></div></div><span class="bv">0.5320</span></div></td><td>−7.85%</td><td>−0.395</td><td><span class="pill pp">adopt</span></td></tr>
+        <tr><td>+ N8 label warm-up</td><td>6</td><td><div class="bw"><div class="bt"><div class="bf" style="width:40%;background:#EF9F27"></div></div><span class="bv">0.4046</span></div></td><td>−8.04%</td><td>−0.264</td><td><span class="pill pp">adopt</span></td></tr>
+        <tr><td>+ R-III vol gate</td><td>6</td><td><div class="bw"><div class="bt"><div class="bf" style="width:38%;background:#E24B4A"></div></div><span class="bv">0.3832</span></div></td><td>−6.97%</td><td>−0.356</td><td><span class="pill pf">reject</span></td></tr>
+        <tr><td><strong>v1.0 integrity set</strong></td><td>5</td><td><div class="bw"><div class="bt"><div class="bf" style="width:40%;background:#EF9F27"></div></div><span class="bv">0.4046</span></div></td><td>−8.04%</td><td>−0.264</td><td><span class="pill pp">production</span></td></tr>
+        <tr><td>v1.0 full (+ gate)</td><td>5</td><td><div class="bw"><div class="bt"><div class="bf" style="width:37%;background:#E24B4A"></div></div><span class="bv">0.3688</span></div></td><td>−6.89%</td><td>−0.322</td><td><span class="pill pf">reject</span></td></tr>
+        <tr><td colspan="6" class="nt">The whole fall from 0.532 to 0.405 comes from one change, the label warm-up (N8): before it, about 17 early-fold test months had no regime label and the allocator sat near cash. The corrected figure is the like-for-like one. The vol gate lowers Sharpe, lowers max DD slightly, and makes Fold 2 worse than the production set, so it is not adopted.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Section 3 &nbsp;·&nbsp; Per-fold OOS result (WF-Fixed)</p>
+    <table class="gt">
+      <thead><tr><th>fold</th><th>test window</th><th>Sharpe</th><th>max DD</th><th>ann ret</th><th>G / R / Sl / St (months)</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>2015–16</td><td>−0.264 <span class="pill pf">neg</span></td><td>−5.49%</td><td>−1.00%</td><td class="nt">21 / 3 / 0 / 0</td></tr>
+        <tr><td>3</td><td>2017–18</td><td>+0.267</td><td>−3.17%</td><td>+0.67%</td><td class="nt">17 / 7 / 0 / 0</td></tr>
+        <tr><td>4</td><td>2019–20</td><td>+0.525</td><td>−8.04%</td><td>+3.54%</td><td class="nt">12 / 8 / 4 / 0</td></tr>
+        <tr><td>5 <span class="pill pi tag">OOD</span></td><td>2021–22</td><td>+0.211</td><td>−5.38%</td><td>+1.24%</td><td class="nt">0 / 24 / 0 / 0</td></tr>
+        <tr><td>6</td><td>2023–24</td><td>+1.198</td><td>−2.21%</td><td>+5.73%</td><td class="nt">3 / 18 / 2 / 1</td></tr>
+        <tr><td colspan="6" class="nt">All 120 test months are labelled. Slowdown appears in 2 of 5 folds (6 months) and Stagflation in 1 of 5 (1 month): those blends are still not validated out of sample. The strict rule (all 5 folds positive) is the owner's Option A; 4 of 5 is reported as a fail. Fold 6 alone contributes the strongest result.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Section 4 &nbsp;·&nbsp; Layer 13 robustness scorecard (v1.0)</p>
+    <p class="cap">Step 37 — Monte Carlo block bootstrap &nbsp;·&nbsp; 1,000 paths · 6M blocks</p>
+    <table class="gt"><thead><tr><th style="width:46%">gate</th><th style="width:24%">value</th><th style="width:14%">threshold</th><th style="width:16%">status</th></tr></thead><tbody><tr><td>MC-Q1 &nbsp;5th-pctile Sharpe</td><td><div class="bw"><div class="bt"><div class="bf" style="width:0%;background:#E24B4A"></div></div><span class="bv">−0.007</span></div></td><td style="color:var(--color-text-secondary)">≥ 0.0</td><td><span class="pill pf">fail</span></td></tr><tr><td>MC-Q2 &nbsp;% paths beat SPY</td><td><div class="bw"><div class="bt"><div class="bf" style="width:10%;background:#378ADD"></div></div><span class="bv">10.3%</span></div></td><td style="color:var(--color-text-secondary)">interpretive</td><td><span class="pill pi">context</span></td></tr><tr><td>MC-Q3 &nbsp;5th-pctile Max DD</td><td><div class="bw"><div class="bt"><div class="bf" style="width:81%;background:#639922"></div></div><span class="bv">−16.30%</span></div></td><td style="color:var(--color-text-secondary)">≥ −20%</td><td><span class="pill pp">pass</span></td></tr><tr><td colspan="4" class="nt">Sharpe percentiles: 1% −0.165, 5% −0.007, 50% 0.471, 95% 0.929. SPY OOS Sharpe is 0.83 over this window. Q1 was +0.167 in V8.1; it fell below zero once the label warm-up and release lag were applied.</td></tr></tbody></table>
+    <p class="cap">Step 37.2 — Legacy label perturbation &nbsp;·&nbsp; 500 iterations · rate 0.10</p>
+    <table class="gt"><thead><tr><th style="width:46%">gate</th><th style="width:24%">value</th><th style="width:14%">threshold</th><th style="width:16%">status</th></tr></thead><tbody><tr><td>Mean perturbed Sharpe (legacy absolute gate)</td><td><div class="bw"><div class="bt"><div class="bf" style="width:69%;background:#E24B4A"></div></div><span class="bv">0.449</span></div></td><td style="color:var(--color-text-secondary)">&gt; 0.65</td><td><span class="pill pf">fail</span></td></tr><tr><td>Degradation vs production (Step 16.5 gate)</td><td><div class="bw"><div class="bt"><div class="bf" style="width:100%;background:#639922"></div></div><span class="bv">−0.045</span></div></td><td style="color:var(--color-text-secondary)">≤ 0.10</td><td><span class="pill pp">pass</span></td></tr><tr><td colspan="4" class="nt">The legacy gate tests the Sharpe level, which perturbation cannot change; the reframed Step 16.5 gate tests degradation and passes because perturbed labels did not lower the Sharpe. The shuffled-label control (Section 2c) is the more informative test.</td></tr></tbody></table>
+    <p class="cap">Step 38 — Rules-classifier threshold grid &nbsp;·&nbsp; 5 × 5 · production pipeline (v1.0 fix)</p>
+    <table class="gt"><thead><tr><th style="width:46%">gate</th><th style="width:24%">value</th><th style="width:14%">threshold</th><th style="width:16%">status</th></tr></thead><tbody><tr><td>≥ 80% of 25 cells Sharpe ≥ 0.65</td><td>0 / 25 cells</td><td style="color:var(--color-text-secondary)">≥ 80%</td><td><span class="pill pf">fail</span></td></tr><tr><td>Calibrated point vs production</td><td>0.4046 vs 0.4046</td><td style="color:var(--color-text-secondary)">must equal</td><td><span class="pill pp">reproduces</span></td></tr><tr><td colspan="4" class="nt">Grid range 0.288–0.435, std 0.037, median 0.379. The V8.2 grid used a drifted harness (calibrated point 0.527); v1.0 runs the production pipeline. The production point sits near the top of its grid; the gate fails on level. T10YIE threshold stays 2.75%.</td></tr></tbody></table>
+    <p class="cap">Step 38.1 — HMM state-count sweep</p>
+    <div class="n3g">
+      <div class="n3c"><p class="n3l">n = 2</p><p class="n3v">0.4046</p></div>
+      <div class="n3c n3a"><p class="n3l">n = 3 &nbsp;(production)</p><p class="n3v">0.4046</p></div>
+      <div class="n3c"><p class="n3l">n = 4</p><p class="n3v">0.4046</p></div>
+    </div>
+    <div class="dev-row">
+      <span class="dev-label">Max deviation from n=3</span>
+      <div class="dev-bar"><div class="dev-fill" style="width:0%"></div></div>
+      <span class="dev-val">0.0000 &nbsp;<span class="pill pw">vacuous</span></span>
+    </div>
+    <p style="font-size:11px;color:var(--color-text-secondary);margin:6px 0 1.5rem;font-family:var(--font-sans)">Passes the ≤ 0.05 gate, but zero deviation means the HMM state count has no effect on the OOS result. Uninformative.</p>
+    <p class="cap">Steps 38.2–38.4 — TC sweep · lookback sweep · blend weight sensitivity</p>
+    <table class="gt"><thead><tr><th style="width:46%">gate</th><th style="width:24%">value</th><th style="width:14%">threshold</th><th style="width:16%">status</th></tr></thead><tbody><tr><td>Step 38.2 &nbsp;TC ceiling ≤ 20bps</td><td>ceiling at 5bps<br><span style="font-size:10px;color:var(--color-text-tertiary)">Sharpe 0.291 at 20bps; SPY 0.833</span></td><td style="color:var(--color-text-secondary)">≤ 20bps</td><td><span class="pill pf">fail</span></td></tr><tr><td>Step 38.3 &nbsp;Lookback Sharpe std</td><td><div class="bw"><div class="bt"><div class="bf" style="width:100%;background:#EF9F27"></div></div><span class="bv">0.0800</span></div></td><td style="color:var(--color-text-secondary)">&lt; 0.08</td><td><span class="pill pw">borderline</span></td></tr><tr><td>Step 38.4 &nbsp;Blend weight Sharpe std</td><td><div class="bw"><div class="bt"><div class="bf" style="width:43%;background:#639922"></div></div><span class="bv">0.0341</span></div></td><td style="color:var(--color-text-secondary)">&lt; 0.08</td><td><span class="pill pp">pass</span></td></tr><tr><td colspan="4" class="nt">Lookback: 3M 0.568, 6M 0.330, 9M 0.393, 12M (production) 0.405, 18M 0.386, 24M 0.416. The std sits exactly on the limit and the 3-month window is an outlier; report it as borderline. Blend sensitivity is now measured against its own unperturbed baseline (0.4737, perturbed mean 0.4652, degradation +0.0085).</td></tr></tbody></table>
+    <p style="font-size:11px;color:var(--color-text-secondary);margin:0;font-family:var(--font-sans)">Gate summary: <strong>passes</strong> MC-Q3, 38.1 (vacuous), 38.4, Step 16.5 degradation &nbsp;·&nbsp; <strong>borderline</strong> 38.3 &nbsp;·&nbsp; <strong>fails</strong> MC-Q1, 37.2 legacy gate, 38 grid, 38.2 cost.</p>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Section 4b &nbsp;·&nbsp; Are the labels informative? Perturbation sweep and shuffled-label control</p>
+    <table class="gt">
+      <thead><tr><th>flip rate</th><th>n</th><th>mean Sharpe</th><th>5th pctile</th><th>std</th><th>degradation</th></tr></thead>
+      <tbody>
+        <tr><td>0% (production)</td><td>1</td><td>0.4046</td><td>—</td><td>0.0000</td><td>0.0000</td></tr>
+        <tr><td>1% <span class="pill pi tag">calibration</span></td><td>100</td><td>0.4068</td><td>0.3750</td><td>0.0254</td><td>−0.0022</td></tr>
+        <tr><td>5%</td><td>100</td><td>0.4283</td><td>0.3481</td><td>0.0640</td><td>−0.0237</td></tr>
+        <tr><td>10% <span class="pill pw tag">gate</span></td><td>100</td><td>0.4586</td><td>0.3094</td><td>0.0828</td><td>−0.0540</td></tr>
+        <tr><td>20%</td><td>100</td><td>0.4736</td><td>0.3357</td><td>0.0881</td><td>−0.0690</td></tr>
+        <tr><td>30%</td><td>100</td><td>0.4891</td><td>0.3368</td><td>0.1077</td><td>−0.0845</td></tr>
+        <tr><td>50%</td><td>100</td><td>0.5005</td><td>0.3260</td><td>0.1003</td><td>−0.0959</td></tr>
+        <tr><td colspan="6" class="nt">Shuffled labels (100 permutations): mean 0.4975, 5th/95th percentile 0.334 / 0.653; 83% of shuffles score at least as well as the actual labels. The real labels sit near the 17th percentile of the shuffles: neither demonstrably informative nor significantly harmful. The 10% gate run (500 iterations, Steps 16.5 and 37.2) gives mean 0.449 and 5th/95th percentile 0.340 / 0.608; the 10% row above is a separate 100-iteration sample, so the two differ slightly.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Section 5 &nbsp;·&nbsp; R-VII — cost and turnover-cap study</p>
+    <p class="cap">WF-Fixed OOS · 115 months · annual turnover ≈ 5.99× without the cap, 5.91× with it</p>
+    <table class="gt">
+      <thead><tr><th>cost model</th><th>Sharpe (cap off)</th><th>Sharpe (cap on)</th><th>drag</th><th>max DD</th></tr></thead>
+      <tbody>
+        <tr><td>flat 5 bps</td><td><div class="bw"><div class="bt"><div class="bf" style="width:46%;background:#639922"></div></div><span class="bv">0.461</span></div></td><td>0.446</td><td>+0.016</td><td>−7.90%</td></tr>
+        <tr><td>flat 10 bps <span class="pill pi tag">production</span></td><td><div class="bw"><div class="bt"><div class="bf" style="width:40%;background:#EF9F27"></div></div><span class="bv">0.405</span></div></td><td>0.387</td><td>+0.018</td><td>−8.04%</td></tr>
+        <tr><td>flat 20 bps</td><td><div class="bw"><div class="bt"><div class="bf" style="width:29%;background:#EF9F27"></div></div><span class="bv">0.291</span></div></td><td>0.268</td><td>+0.023</td><td>−8.33%</td></tr>
+        <tr><td>flat 30 bps</td><td><div class="bw"><div class="bt"><div class="bf" style="width:18%;background:#E24B4A"></div></div><span class="bv">0.177</span></div></td><td>0.150</td><td>+0.027</td><td>−10.16%</td></tr>
+        <tr><td>per-ETF schedule <span class="pill pw tag">assumed</span></td><td><div class="bw"><div class="bt"><div class="bf" style="width:48%;background:#639922"></div></div><span class="bv">0.478</span></div></td><td>0.464</td><td>+0.015</td><td>−7.84%</td></tr>
+        <tr><td colspan="5" class="nt">The cap lowers Sharpe at every cost level, so keeping it suspended is supported. Each extra 10 bps removes about 0.11 Sharpe. Linear fit 0.518 − 0.0114 × bps; break-even about 46 bps (4.6× the 10 bps reference), confirmed by a direct re-run (−0.006). Measured slippage from paper trading must replace the assumed schedule.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Section 5b &nbsp;·&nbsp; Benchmarks on the same window (Step 16.5c)</p>
+    <table class="gt">
+      <thead><tr><th style="width:36%">series</th><th>Sharpe</th><th>ann ret</th><th>vol</th><th>max DD</th><th>excess Sharpe vs BIL</th></tr></thead>
+      <tbody>
+        <tr><td><strong>AMRD-DSAE (net)</strong></td><td><div class="bw"><div class="bt"><div class="bf" style="width:40%;background:#EF9F27"></div></div><span class="bv">0.4046</span></div></td><td>2.01%</td><td>5.26%</td><td>−8.04%</td><td>0.097</td></tr>
+        <tr><td>SPY buy &amp; hold</td><td><div class="bw"><div class="bt"><div class="bf" style="width:83%;background:#639922"></div></div><span class="bv">0.8329</span></div></td><td>12.24%</td><td>15.34%</td><td>−23.93%</td><td>0.726</td></tr>
+        <tr><td>SPY vol-matched (×0.34, rest cash)</td><td><div class="bw"><div class="bt"><div class="bf" style="width:83%;background:#639922"></div></div><span class="bv">0.8329</span></div></td><td>4.33%</td><td>5.26%</td><td>−8.54%</td><td>0.521</td></tr>
+        <tr><td>60/40 SPY/TLT</td><td><div class="bw"><div class="bt"><div class="bf" style="width:62%;background:#639922"></div></div><span class="bv">0.6176</span></div></td><td>6.52%</td><td>11.28%</td><td>−28.11%</td><td>0.474</td></tr>
+        <tr><td>Equal-weight, same 10 ETFs (net 10 bps)</td><td><div class="bw"><div class="bt"><div class="bf" style="width:67%;background:#639922"></div></div><span class="bv">0.6673</span></div></td><td>5.61%</td><td>8.77%</td><td>−12.96%</td><td>0.481</td></tr>
+        <tr><td>Inverse-vol, 9 risky ETFs ex-BIL (net 10 bps)</td><td><div class="bw"><div class="bt"><div class="bf" style="width:60%;background:#639922"></div></div><span class="bv">0.5971</span></div></td><td>4.54%</td><td>7.98%</td><td>−14.01%</td><td>0.394</td></tr>
+        <tr><td>Cash proxy: BIL buy &amp; hold</td><td>2.872</td><td>1.63%</td><td>0.56%</td><td>−0.16%</td><td>—</td></tr>
+        <tr><td colspan="6" class="nt">With rf = 0, the BIL row's Sharpe (2.87) is a zero-risk-free-rate artefact: cash earns 1.63% on 0.56% volatility. Excess Sharpe subtracts the BIL return. On that basis the strategy's edge over cash is 0.51% a year and every benchmark does better. The strategy has lower drawdown than SPY and 60/40 but at about a sixth of SPY's return. Excess Sharpe is a secondary metric I recommend reporting alongside the primary arithmetic Sharpe.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Section 6 &nbsp;·&nbsp; R-VIII detection lag and R-VI retrospective test</p>
+    <table class="gt">
+      <thead><tr><th>COVID recession (peak 2020-02)</th><th>first defensive</th><th>lag</th><th>false-alarm rate</th></tr></thead>
+      <tbody>
+        <tr><td>Rules-only · 2007–today</td><td>2020-04-30</td><td>+2m</td><td>4.5%</td></tr>
+        <tr><td>In-sample · HMM regime</td><td>2020-02-29</td><td>0m</td><td>1.0%</td></tr>
+        <tr><td>In-sample · final regime</td><td>2020-02-29</td><td>0m</td><td>5.0%</td></tr>
+        <tr><td>OOS · final (causal)</td><td>2020-04-30</td><td>+2m</td><td>3.6%</td></tr>
+        <tr><td colspan="4" class="nt">The OOS lag matches rules-only (+2m); it was +1m before CPI and unemployment were lagged to their publication dates. Defensive share during the recession is 33% OOS against 100% in-sample. Only 1 of 3 target recessions is measured.</td></tr>
+      </tbody>
+    </table>
+    <table class="gt">
+      <thead><tr><th>R-VI · 2001-06 → 2004-12 (42m)</th><th>months</th><th>Sharpe</th><th>ann ret</th></tr></thead>
+      <tbody>
+        <tr><td>AMRD (all)</td><td>42</td><td>0.73</td><td>4.0%</td></tr>
+        <tr><td>SPY</td><td>42</td><td>0.157</td><td>1.3%</td></tr>
+        <tr><td>Goldilocks</td><td>17</td><td>1.74</td><td>9.8%</td></tr>
+        <tr><td>Reflation</td><td>16</td><td>0.25</td><td>1.5%</td></tr>
+        <tr><td>Slowdown</td><td>1</td><td>n/a</td><td>n/a</td></tr>
+        <tr><td>Stagflation</td><td>6</td><td>1.44</td><td>2.0%</td></tr>
+        <tr><td colspan="4" class="nt">The window mostly covers the post-2001 recovery, uses synthetic BIL/DBA/TIP/TLT and a CPI surrogate for T10YIE. It does not test Slowdown. Do not cite 0.73 as validation.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Section 7 &nbsp;·&nbsp; Comparisons and frozen configuration</p>
+    <table class="gt">
+      <thead><tr><th>metric</th><th>V8.1 (run)</th><th>v1.0</th><th>note</th></tr></thead>
+      <tbody>
+        <tr><td>OOS Sharpe (WF-Fixed, arithmetic)</td><td>0.58</td><td>0.40</td><td class="nt">N8 label warm-up; N2 release lag</td></tr>
+        <tr><td>OOS max DD</td><td>−5.87%</td><td>−8.04%</td><td class="nt">−15% stop never triggered</td></tr>
+        <tr><td>Positive folds</td><td>4 / 5</td><td>4 / 5</td><td class="nt">Fold 2 negative in both</td></tr>
+        <tr><td>MC 5th-pctile Sharpe</td><td>+0.167</td><td>−0.007</td><td class="nt">gate now fails</td></tr>
+        <tr><td>Event-anchored Sharpe</td><td>0.841</td><td>0.736</td><td class="nt">gap to calendar +0.332 (fold-boundary artefact; 180 vs 115 months)</td></tr>
+        <tr><td>WF-Adaptive Sharpe</td><td>0.482</td><td>not run</td><td class="nt">Step 36.2 cluster gate: OOS alignment 50% &lt; 70%</td></tr>
+        <tr><td>Alt. method: blend vs combined</td><td>—</td><td>0.474 vs 0.405</td><td class="nt">REVIEW; not adopted (post-hoc, same window). Shadow-evaluate in paper trading</td></tr>
+      </tbody>
+    </table>
+    <div class="pg">
+      <div class="pr"><div class="pk">WF_MIN_TRAIN_YEARS</div><div class="pv">10 <span class="pf2">· V8.1 (was 7)</span></div></div>
+      <div class="pr"><div class="pk">WF_EMBARGO_MONTHS</div><div class="pv">3 <span class="pf2">· V8.1</span></div></div>
+      <div class="pr"><div class="pk">WF_WARM_START_HMM</div><div class="pv">True <span class="pf2">· V8.1</span></div></div>
+      <div class="pr"><div class="pk">WF_CAUSAL_DECODE</div><div class="pv">True <span class="pf2">· V8.1</span></div></div>
+      <div class="pr"><div class="pk">WF_LABEL_WARMUP</div><div class="pv">True <span class="pf2">· N8</span></div></div>
+      <div class="pr"><div class="pk">MACRO_RELEASE_LAG_MONTHS</div><div class="pv">1 <span class="pf2">· N2 (CPIAUCSL, UNRATE)</span></div></div>
+      <div class="pr"><div class="pk">WF_VOL_GATE</div><div class="pv">False <span class="pf2">· R-III rejected</span></div></div>
+      <div class="pr"><div class="pk">WF_ADAPTIVE_QUARTERLY</div><div class="pv">False <span class="pf2">· R-II</span></div></div>
+      <div class="pr"><div class="pk">PERTURB_RATE</div><div class="pv">0.10 <span class="pf2">· gate; owner decision</span></div></div>
+      <div class="pr"><div class="pk">RULES_T10YIE_THR</div><div class="pv">2.75%</div></div>
+      <div class="pr"><div class="pk">use_turnover_budget</div><div class="pv">False <span class="pf2">· R-VII confirms</span></div></div>
+      <div class="pr"><div class="pk">vol_target / DD stop</div><div class="pv">13% / −15% <span class="pf2">· unchanged</span></div></div>
+    </div>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Section 8 &nbsp;·&nbsp; Open findings and caveats</p>
+    <div>
+      <div class="or"><span class="oc">1</span><span class="pill pf" style="font-size:9px;padding:1px 6px">high</span><span class="od" style="margin-left:6px"><strong>No demonstrated edge over simple benchmarks.</strong> Equal-weight of the same ETFs and a simple risk-parity row beat the strategy net of costs. Report this plainly; the regime layer has to beat those rows before it earns capital.</span></div>
+      <div class="or"><span class="oc">2</span><span class="pill pf" style="font-size:9px;padding:1px 6px">high</span><span class="od" style="margin-left:6px"><strong>HMM is inert OOS</strong> (0 overrides, n = 2/3/4 identical, all refit policies identical). Describe the HMM as an in-sample diagnostic and monitor, not an OOS driver. The labels are not shown to carry information beyond random label shuffles.</span></div>
+      <div class="or"><span class="oc">3</span><span class="pill pf" style="font-size:9px;padding:1px 6px">high</span><span class="od" style="margin-left:6px"><strong>Monte Carlo 5th-percentile Sharpe is negative</strong> (−0.007), and the cost gate fails (ceiling 5 bps). Both are honest fails, not for retuning.</span></div>
+      <div class="or"><span class="oc">4</span><span class="pill pw" style="font-size:9px;padding:1px 6px">med</span><span class="od" style="margin-left:6px"><strong>WF-Adaptive was skipped</strong> because the refit-cluster alignment gate failed (50% vs 70%; the Feb 2020 break had no CUSUM trigger after the release lag). WF-Fixed is the sole primary result. Mahalanobis OOD flags 40 of 120 months (33%); Fold 5 agreement with the human OOD tag is only 45.8%.</span></div>
+      <div class="or"><span class="oc">5</span><span class="pill pw" style="font-size:9px;padding:1px 6px">med</span><span class="od" style="margin-left:6px"><strong>Blend allocation outperforms</strong> (Sharpe 0.474, return 2.67%, DD −7.64%, Calmar 0.35 vs 0.405 / 2.01% / −8.04% / 0.25). Chosen after seeing OOS, so not adopted; carry it as a pre-registered shadow candidate.</span></div>
+      <div class="or"><span class="oc">6</span><span class="pill pw" style="font-size:9px;padding:1px 6px">med</span><span class="od" style="margin-left:6px"><strong>Data vintage.</strong> Latest-vintage (revised) macro data is still used; the 1-month release lag removes the largest timing leak but first-print effects are unmeasured (N3). The final macro row repeats the previous month for CPI and unemployment.</span></div>
+      <div class="or"><span class="oc">7</span><span class="pill pw" style="font-size:9px;padding:1px 6px">med</span><span class="od" style="margin-left:6px"><strong>Owner decisions without faculty review:</strong> strict 5-of-5 fold rule, PERTURB_RATE 0.10 as gate, R-VI and R-VIII closed as partial.</span></div>
+      <div class="or"><span class="oc">8</span><span class="pill pi" style="font-size:9px;padding:1px 6px">low</span><span class="od" style="margin-left:6px"><strong>Lookback std exactly at the limit</strong> (0.0800 vs &lt; 0.08); the 3-month window is an outlier. Step 37.2 still prints its legacy absolute gate as FAIL with explanatory text.</span></div>
+      <div class="or"><span class="oc">9</span><span class="pill pi" style="font-size:9px;padding:1px 6px">low</span><span class="od" style="margin-left:6px"><strong>v1.0 versus V8.2:</strong> only test harnesses and commentary changed (threshold grid and blend sensitivity now run the production pipeline). Headline numbers are identical to V8.2.</span></div>
+    </div>
+  </div>
+
+  <hr class="dv">
+
+  <div class="sb">
+    <p class="sl">Overall assessment</p>
+    <div class="sc">
+      <p><strong>Drawdown protection holds.</strong> Max DD −8.04% over 10 OOS years; Monte Carlo 5th-percentile −16.3%. The −15% stop was never triggered.</p>
+      <p><strong>Performance targets are not met.</strong> Sharpe 0.40 (target 0.70), return 2.01% (target 4%), 4 of 5 folds positive. Net of costs the strategy trails equal-weight, risk-parity, 60/40 and SPY, and its edge over cash is about 0.5% a year.</p>
+      <p><strong>Closed with evidence:</strong> R-I, R-III (rejected), R-VII. <strong>Closed but uninformative:</strong> R-II, R-IV, R-V (the HMM never changes a label). <strong>Partial:</strong> R-VI, R-VIII. <strong>Owner decision:</strong> R-IX.</p>
+      <p><strong>Recommendation:</strong> paper trading only, with the benchmarks above as the bar, measured slippage replacing the assumed costs, and the blend allocation run in shadow. No live capital until the strategy beats the equal-weight row net of costs.</p>
+    </div>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

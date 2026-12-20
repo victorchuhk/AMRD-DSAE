@@ -1,0 +1,121 @@
+{
+  "R-I": {
+    "adopted": true,
+    "basis": "integrity",
+    "evidence": "folds 5/6 retained; common-window Sharpe 0.532 vs 0.532"
+  },
+  "R-II": {
+    "adopted": true,
+    "basis": "quarterly schedule removed (WF_ADAPTIVE_QUARTERLY=False)",
+    "evidence": "fixed 0.405 | cusum_only 0.405 | quarterly_only 0.405 | cusum+quarterly 0.405; CUSUM refits in production: NO \u2014 keep as monitor-only alarm"
+  },
+  "R-III": {
+    "adopted": false,
+    "basis": "performance",
+    "evidence": "\u0394Sharpe -0.036, \u0394MaxDD +1.16%, \u0394Fold2 Sharpe -0.058"
+  },
+  "R-IV": {
+    "adopted": true,
+    "basis": "integrity",
+    "evidence": "common-window Sharpe 0.532 vs 0.532"
+  },
+  "R-V": {
+    "adopted": true,
+    "basis": "integrity",
+    "evidence": "embargo Sharpe 0.532; causal decode 0.532 vs 0.532"
+  },
+  "R-VI": {
+    "adopted": true,
+    "basis": "data-limited",
+    "evidence": "42 months, 1 Slowdown; AMRD Sharpe 0.73 vs SPY 0.16; proxies: BIL/DBA/TIP/TLT synthetic; T10YIE surrogate 60 months"
+  },
+  "R-VII": {
+    "adopted": true,
+    "basis": "decision recorded",
+    "evidence": "Sharpe drag of cap (off\u2212on) at per-ETF costs +0.015; at flat 10 bps +0.018. Keep use_turnover_budget=False (cap does not pay for itself)."
+  },
+  "R-VIII": {
+    "adopted": true,
+    "basis": "report",
+    "evidence": "rules-only \u00b7 2007\u2013today: COVID lag +2m; in-sample \u00b7 hmm_regime: COVID lag +0m; in-sample \u00b7 final_regime: COVID lag +0m; OOS \u00b7 final (causal): COVID lag +2m"
+  },
+  "R-IX": {
+    "adopted": true,
+    "basis": "OWNER DECISION (no faculty available): PERTURB_RATE restored to 0.10 as the gate",
+    "evidence": "seed-flip 0.00% (calibration only, 1% run degradation -0.004); GATE 10% adjacent flips: degradation -0.045 (limit \u22640.1) PASS; p05 Sharpe 0.340."
+  },
+  "R-IX-sweep": {
+    "adopted": null,
+    "basis": "INFORMATIONAL",
+    "evidence": "unperturbed 0.405; 1%: 0.407; 5%: 0.428; 10%: 0.459; 20%: 0.474; 30%: 0.489; 50%: 0.501; shuffled-label mean 0.498, share>=actual 83%. Labels NOT demonstrably informative: shuffled labels do as well (p > 0.20). A passing perturbation gate then reflects insensitivity, not robustness.",
+    "verdict": "Labels NOT demonstrably informative: shuffled labels do as well (p > 0.20). A passing perturbation gate then reflects insensitivity, not robustness."
+  },
+  "benchmarks": {
+    "adopted": null,
+    "basis": "INFORMATIONAL",
+    "evidence": "At matched volatility (5.3%): strategy ann. return 2.01%, Sharpe 0.40, max DD -8.0%  vs  vol-matched SPY 4.33%, Sharpe 0.83, max DD -8.5%; 60/40 Sharpe 0.62, ann. return 6.52%; equal-weight (same ETFs) Sharpe 0.67, ann. return 5.61%; inverse-vol Sharpe 0.60, ann. return 4.54%. The regime layer adds value only if it beats the equal-weight / risk-parity rows net of costs (N5).",
+    "table": [
+      {
+        "series": "AMRD-DSAE (net)",
+        "sharpe": 0.4046,
+        "ann_ret": 0.0201,
+        "vol": 0.0526,
+        "max_dd": -0.0804,
+        "n": 115
+      },
+      {
+        "series": "SPY (buy & hold)",
+        "sharpe": 0.8329,
+        "ann_ret": 0.1224,
+        "vol": 0.1534,
+        "max_dd": -0.2393,
+        "n": 115
+      },
+      {
+        "series": "SPY vol-matched (x0.34, rest cash)",
+        "sharpe": 0.8329,
+        "ann_ret": 0.0433,
+        "vol": 0.0526,
+        "max_dd": -0.0854,
+        "n": 115
+      },
+      {
+        "series": "60/40 SPY/TLT (monthly rebal.)",
+        "sharpe": 0.6176,
+        "ann_ret": 0.0652,
+        "vol": 0.1128,
+        "max_dd": -0.2811,
+        "n": 115
+      },
+      {
+        "series": "Equal-weight, same 10 ETFs (net 10 bps)",
+        "sharpe": 0.6673,
+        "ann_ret": 0.0561,
+        "vol": 0.0877,
+        "max_dd": -0.1296,
+        "n": 115
+      },
+      {
+        "series": "Inverse-vol risk parity, 9 risky ETFs ex-BIL (net 10 bps)",
+        "sharpe": 0.5971,
+        "ann_ret": 0.0454,
+        "vol": 0.0798,
+        "max_dd": -0.1401,
+        "n": 115
+      },
+      {
+        "series": "Cash proxy: BIL buy & hold",
+        "sharpe": 2.872,
+        "ann_ret": 0.0163,
+        "vol": 0.0056,
+        "max_dd": -0.0016,
+        "n": 115
+      }
+    ]
+  },
+  "break_even_cost": {
+    "adopted": null,
+    "basis": "INFORMATIONAL",
+    "evidence": "Sharpe reaches 0 at ~46 bps flat one-way (linear fit 0.518-0.0114*bps); direct re-run at 46 bps gives Sharpe -0.006."
+  }
+}

@@ -1,0 +1,30 @@
+# .gitignore tells Git which files and folders to leave out of the repository.
+# Anything matched here is not tracked, not committed and not pushed.
+
+# --- Secrets and local configuration (never commit API keys) -------------------
+# The notebook reads FRED_API_KEY from the environment. These patterns stop a
+# key saved in a local file from being pushed by accident.
+.env
+*.env
+*.key
+secrets*
+
+# --- Jupyter and Python working files -------------------------------------------
+# Jupyter writes a backup copy of each notebook here on every save. It is noisy,
+# large and machine-specific.
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- Operating system files -------------------------------------------------------
+.DS_Store
+
+# --- Local archives (kept on this computer, not part of the repository) -------------
+# Superseded runs, course material and third-party books. The books are
+# copyrighted and must not be published.
+archive_*/
+
+# Office lock files
+~$*

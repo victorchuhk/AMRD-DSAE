@@ -1,0 +1,64 @@
+# AMRD-DSAE v1.0 (Phase 1 baseline): pinned environment
+#
+# Environment : Anaconda Python 3.13.9 (the interpreter recorded in the executed notebook).
+# Verified    : every pin below matches the environment that ran the notebook on 2026-12-16.
+# Scope       : direct dependencies only. Transitive packages (for example lxml and
+#               python-dateutil) are resolved by pip. For a byte-exact lock, run
+#               `pip freeze > requirements-lock.txt` inside the verified environment.
+# Install     : pip install -r requirements-pinned.txt
+#
+# Each package is listed with the technical choice it supports.
+
+# ---------------------------------------------------------------------------
+# 1. Data layer: how market and macro data enter the model
+# ---------------------------------------------------------------------------
+yfinance==1.2.0             # Adjusted ETF prices (auto_adjust), SPY benchmark, ^TNX, VIX and VIX3M.
+                            # Chosen: free, reproducible for coursework. Prices are re-downloaded
+                            # on every run and are NOT stored in the repository.
+pandas-datareader==0.11.1   # Imported by the notebook's import cell (the FRED fetches themselves use
+                            # requests), so it must be installed. It was missing from the earlier
+                            # pin file; added after checking the notebook imports.
+requests==2.32.5            # Direct FRED CSV and FRED API calls with retries (CPIAUCSL, UNRATE,
+                            # FEDFUNDS, and DFII10 which needs FRED_API_KEY). T10YIE is built as
+                            # ^TNX minus DFII10 because the FRED CSV endpoints for it are unreliable.
+pyarrow==21.0.0             # Parquet engine for the macro cache (macro_data_cache.parquet and the
+                            # dated snapshot). Gives a typed, compact, versionable cache.
+
+# ---------------------------------------------------------------------------
+# 2. Numerical core: time-series handling and the portfolio arithmetic
+# ---------------------------------------------------------------------------
+numpy==2.3.5                # Vectorised returns, covariance and bootstrap resampling.
+pandas==2.3.3               # Month-end resampling, lagged weights (shift), rolling windows and the
+                            # release-lag shift on macro series. The whole pipeline is DataFrames.
+scipy==1.16.3               # scipy.optimize SLSQP for risk-parity strategy weights; scipy.stats and
+                            # scipy.special for statistical tests and distribution functions.
+
+# ---------------------------------------------------------------------------
+# 3. Regime model: the statistical models behind regime detection
+# ---------------------------------------------------------------------------
+hmmlearn==0.3.3             # GaussianHMM: 3 states, full covariance, 30 random starts, min_covar
+                            # 1e-2, warm-start refits and filtered (causal) decoding. The only HMM
+                            # library used, so state decoding is auditable.
+scikit-learn==1.7.2         # StandardScaler (fit on the training slice only, to avoid leakage),
+                            # GaussianMixture for the GMM-vs-HMM comparison, and adjusted Rand index
+                            # for agreement between label sets.
+
+# ---------------------------------------------------------------------------
+# 4. Reporting: charts embedded in the executed notebook
+# ---------------------------------------------------------------------------
+matplotlib==3.10.6          # All figures (equity curves, regime timelines, fold charts, heatmaps).
+
+# ---------------------------------------------------------------------------
+# 5. Notebook runtime: needed to open and execute the notebook
+# ---------------------------------------------------------------------------
+jupyterlab==4.5.7           # Interactive environment used for the executed run.
+notebook==7.5.6             # Classic notebook front end; kept because the run used it.
+ipykernel==6.31.0           # Python 3 kernel the notebook is bound to.
+nbconvert==7.16.6           # Headless execution and export, for example:
+                            #   jupyter nbconvert --to notebook --execute AMRD-DSAE-v1.0.ipynb
+nbformat==5.10.4            # Notebook file format library (dependency of nbconvert).
+
+# ---------------------------------------------------------------------------
+# Removed from the earlier pin file: statsmodels 0.14.5 and seaborn 0.13.2.
+# Neither is imported by the notebook, so they are not needed to reproduce v1.0.
+# ---------------------------------------------------------------------------
